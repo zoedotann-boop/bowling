@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server"
 
-import { resolveBranch, resolveInquiriesRecipient, sendMail } from "@/lib/email"
+import {
+  resolveBranch,
+  resolveInquiriesRecipient,
+  sendMail,
+  type MailAttachment,
+} from "@/lib/email"
 import {
   BRAND_HE,
   detailTable,
@@ -30,10 +35,22 @@ interface BookingPayload {
   [key: string]: unknown
 }
 
+function signatureAttachment(signature: string): MailAttachment {
+  return {
+    filename: "signature.png",
+    contentId: SIGNATURE_CID,
+    content: Buffer.from(
+      signature.replace(/^data:image\/png;base64,/, ""),
+      "base64"
+    ),
+  }
+}
+
 function renderManagerEmail(
   payload: BookingPayload,
   branch: Branch,
-  agreement: EventDetailTexts
+  agreement: EventDetailTexts,
+  hasInvitation: boolean
 ): string {
   return emailShell({
     branch,
@@ -42,7 +59,13 @@ function renderManagerEmail(
     intro: "התקבל טופס אירוע חדש דרך האתר.",
     body:
       detailTable(bookingAnswers(payload)) +
-      renderAgreement(agreement, Boolean(payload.signature)),
+      renderAgreement(agreement, Boolean(payload.signature)) +
+      (hasInvitation
+        ? sectionHeading("הזמנה לאורחים") +
+          noteParagraph(
+            "מצורף עותק של ההזמנה המעוצבת (PDF) שנשלחה ללקוח. אם היא לא הגיעה אליו, אפשר להעביר לו אותה מכאן."
+          )
+        : ""),
   })
 }
 
@@ -105,24 +128,17 @@ export async function POST(request: Request) {
     typeof slug === "string" ? slug : ""
   )
 
-  const attachments = signature
-    ? [
-        {
-          filename: "signature.png",
-          contentId: SIGNATURE_CID,
-          content: Buffer.from(
-            signature.replace(/^data:image\/png;base64,/, ""),
-            "base64"
-          ),
-        },
-      ]
-    : undefined
+  const invitation = await invitationAttachment(payload, branch)
+  const attachments = [
+    ...(signature ? [signatureAttachment(signature)] : []),
+    ...(invitation ? [invitation] : []),
+  ]
 
   const result = await sendMail({
     to,
     replyTo: email || undefined,
     subject: `טופס אירוע חדש · ${payload.event ?? ""} · ${name || email || ""}`,
-    html: renderManagerEmail(payload, branch, agreement),
+    html: renderManagerEmail(payload, branch, agreement, Boolean(invitation)),
     attachments,
   })
 
@@ -132,7 +148,6 @@ export async function POST(request: Request) {
   }
 
   if (email?.trim()) {
-    const invitation = await invitationAttachment(payload, branch)
     await sendMail({
       to: email.trim(),
       subject: `קיבלנו את בקשת האירוע שלך · ${BRAND_HE}`,
