@@ -67,7 +67,8 @@ answers `200 { ok: true }` without sending any email.
 ### Invitation PDF
 
 Every booking form ("טופס אישור והתחייבות") also sends the customer an
-`invitation.pdf`: an A4 landscape invitation over the bowling artwork with the
+`invitation.pdf`, and attaches the same file to the branch's copy of the form
+so staff can forward it if it never reached the customer: an A4 landscape invitation over the bowling artwork with the
 branch logo, address and phone as saved in the admin (falling back to
 `lib/branches.ts`), the requested day and date, the time from the form's **שעה** field (15
 minutes before the booked time, so guests arrive early; the form tells the
@@ -82,7 +83,7 @@ It is rendered on the server with [`@react-pdf/renderer`](https://react-pdf.org)
 Rubik fonts (OFL) and the background artwork in `lib/invitations/assets/`.
 An uploaded logo that is missing or not PNG/JPEG is replaced by the bundled
 `public/logo-*.png`. `next.config.ts` adds those files to the booking route's
-file trace. If the PDF fails to render, the email is sent without it.
+file trace. If the PDF fails to render, both emails are sent without it.
 
 ## Admin
 
