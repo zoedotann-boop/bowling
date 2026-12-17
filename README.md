@@ -212,7 +212,10 @@ reachable only through the personal link, so customers coordinate before filling
 it in. When it's off, the event page ends with the contact section instead
 (`eventPageClosing` in `lib/events/slugs.ts`), and the waiver page still works.
 Pre-branch URLs (`/menu`, `/events/*`, `/contact`, `/terms`, `/accessibility`)
-redirect permanently to the default branch (`next.config.ts`).
+redirect permanently to the default branch, and the old site's birthday links
+(`/birthdaycommitment`, `/birthdayinvitation` and the misspelled
+`/birthdayinetation`, still in staff message templates) redirect temporarily to
+the Ramat Gan birthday commitment form (`lib/legacy-redirects.ts`).
 
 ### Public site reads
 

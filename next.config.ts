@@ -1,16 +1,8 @@
 import type { NextConfig } from "next"
 import createNextIntlPlugin from "next-intl/plugin"
 
-import { DEFAULT_BRANCH } from "./lib/branches"
 import { BLOB_HOST } from "./lib/images"
-
-const LEGACY_SITE_PATHS = [
-  "/menu",
-  "/events/:path*",
-  "/contact",
-  "/terms",
-  "/accessibility",
-]
+import { legacyRedirects } from "./lib/legacy-redirects"
 
 const nextConfig: NextConfig = {
   turbopack: {
@@ -23,11 +15,7 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    return LEGACY_SITE_PATHS.map((source) => ({
-      source,
-      destination: `/${DEFAULT_BRANCH}${source}`,
-      permanent: true,
-    }))
+    return legacyRedirects()
   },
   images: {
     remotePatterns: [{ protocol: "https", hostname: `*.${BLOB_HOST}` }],
